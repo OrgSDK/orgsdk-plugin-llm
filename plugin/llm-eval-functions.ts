@@ -348,15 +348,45 @@ Classify this text and provide your confidence level.`;
 				examples: [
 					{
 						title: "Extract invoice data",
-						code: 'const schema = z.object({\n  provider: z.string().describe("Company or service name"),\n  amount: z.number().describe("Total amount"),\n  currency: z.string().describe("3-letter currency code"),\n  dueDate: z.string().optional().describe("Due date in YYYY-MM-DD"),\n});\nconst result = await evalStructured(emailBody, schema);\nif (result.data === null) throw new Error(result.error);\nconst invoice = result.data;',
+						code: `// Describe the fields you want the model to read.
+const fields = z.object({
+  supplier: z.string(),
+  amount: z.number(),
+});
+
+// Return the extracted details or an error if the text does not fit.
+return await llm.evalStructured({
+  text: "Invoice from Northside Paper. Total: $32.",
+  schema: fields,
+});`,
 					},
 					{
 						title: "Extract with lower quality for speed",
-						code: 'const schema = z.object({\n  name: z.string(),\n  email: z.string(),\n});\nconst { data: contact } = await evalStructured(text, schema, "low");',
+						code: `// Describe the fields you want the model to read.
+const fields = z.object({
+  name: z.string(),
+  email: z.string(),
+});
+
+// Return the extracted details or an error if the text does not fit.
+return await llm.evalStructured({
+  text: "Sam can be reached at sam@example.com.",
+  schema: fields,
+  quality: "low",
+});`,
 					},
 					{
 						title: "Extract multiple items from text",
-						code: "const schema = z.object({\n  items: z.array(z.object({\n    name: z.string(),\n    quantity: z.number(),\n    price: z.number(),\n  })),\n  total: z.number(),\n});\nconst { data: receipt } = await evalStructured(receiptText, schema);",
+						code: `// Describe the fields you want the model to read.
+const fields = z.object({
+  items: z.array(z.string()),
+});
+
+// Return the extracted details or an error if the text does not fit.
+return await llm.evalStructured({
+  text: "Shopping list: paper, staples, folders.",
+  schema: fields,
+});`,
 					},
 				],
 				caveats: [

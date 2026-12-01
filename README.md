@@ -30,6 +30,22 @@ secret record. See [the current distribution guide](docs/npm-distribution.md).
 
 Requests have a 15-second I/O deadline and a 2 MB request/response limit. Token output defaults to 4096 and is capped at 128000. Provider error bodies are excluded from execution errors. Configure provider/model/baseURL in OrgSDK and attach an `llm` credential; fixtures do not call a live model.
 
+## Try it in a project
+
+Enable the plugin and attach its project credential, then run this example in an OrgSDK action.
+
+```typescript
+// Turn this sample update into a short summary.
+const result = await llm.summarizeText({
+  text: "The workshop is full. Two people joined the waiting list.",
+  maxLength: 12,
+});
+
+return result.summary;
+```
+
+The result is a short summary of the workshop update.
+
 ## Historical author-source and hosted-catalogue reference
 
 The material below preserves the original extraction and legacy authoring

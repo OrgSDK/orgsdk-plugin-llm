@@ -16,14 +16,19 @@ When extracting data from unstructured text (emails, documents, invoices):
 3. Use `quality: "medium"` for simple extractions (faster, cheaper), `"high"` for complex ones
 
 ```typescript
-const schema = z.object({
-  provider: z.string().describe("Company or service name"),
-  amount: z.number().describe("Total amount as a number"),
-  currency: z.string().describe("3-letter currency code like USD or EUR"),
-  dueDate: z.string().optional().describe("Due date in YYYY-MM-DD format"),
+// Describe the two details you want from the sample invoice.
+const invoiceFields = z.object({
+  provider: z.string().describe("Name of the supplier"),
+  amount: z.number().describe("Total shown on the invoice"),
 });
-const result = await evalStructured(text, schema);
-if (result.data === null) throw new Error(result.error);
+
+const invoice = await llm.evalStructured({
+  text: "Invoice from Northside Paper. Total: $32.",
+  schema: invoiceFields,
+});
+
+// Return either the extracted details or the reason they could not be read.
+return invoice;
 ```
 
 ## Boolean Classification with Examples
@@ -31,13 +36,16 @@ if (result.data === null) throw new Error(result.error);
 Always provide concrete positive AND negative examples to set the boundary:
 
 ```typescript
-const result = await evalBoolean(
-  emailSubject,
-  "Is this a shipping notification?",
-  { text: "Your order has shipped! Tracking: 1Z999...", matches: true },
-  { text: "Your order has been placed", matches: false, reason: "Order confirmation, not shipping" },
-);
-// Use confidence thresholds: >0.9 auto-process, 0.7-0.9 review, <0.7 skip
+// Teach the model which messages count as shipping updates.
+const decision = await llm.evalBoolean({
+  text: "Your parcel is on its way.",
+  criteria: "Has the order shipped?",
+  positiveExample: { text: "Your order has shipped.", matches: true },
+  negativeExample: { text: "We received your order.", matches: false },
+});
+
+// A true result means the message describes a shipment.
+return decision.result;
 ```
 
 ## Research Functions
